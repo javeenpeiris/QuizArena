@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizArena Lobby</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="card">
+            <div id="lobby-section">
+
+                <h1>🎮 QuizArena</h1>
+
+                <h2>Multiplayer Lobby</h2>
+
+                <p>Room Code</p>
+
+                <h1 id="room-code">{{ room_code }}</h1>
+
+                <button onclick="copyCode()">Copy Room Code</button>
+
+                <h2>Players</h2>
+                <p id="host-info"></p>
+                <ul id="players"></ul>
+                <ul id="players"></ul>
+                <button id="start-quiz" style="display: none;">
+                    Start Quiz
+                </button>
+
+                <p id="waiting-message">Waiting for players to join...</p>
+                <div id="quiz-area" style="display: none;">
+                    <h2 id="question-text"></h2>
+
+                    <div id="options"></div>
+
+                    <button id="submit-answer">Submit Answer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="user-data" data-username="{{ username }}"></div>
+
+    <script>
+
+        const socket = io();
+        const startButton = document.getElementById("start-quiz");
+        startButton.addEventListener("click", function () {
+            socket.emit("start_quiz");
+        });
+        socket.on("quiz_finished", function (data) {
+            document.getElementById("quiz-area").innerHTML = `
+        <h2>🎉 Quiz Finished!</h2>
+        <h3>Final Scores</h3>
+    `;
+
+            for (const player in data.scores) {
+                document.getElementById("quiz-area").innerHTML += `
+            <p>${player}: ${data.scores[player]} points</p>
+        `;
+            }
+        });
+        socket.on("answer_result", function (data) {
+            alert(data.message);
+            document.getElementById("submit-answer").disabled = true;
+        });
+        socket.on("quiz_started", function () {
+
+            console.log("Quiz started!");
+            document.getElementById("waiting-message").style.display = "none";
+            document.getElementById("start-quiz").style.display = "none";
+            document.getElementById("quiz-area").style.display = "block";
+        });
+
+        const roomCode = "{{ room_code }}";
+        const username = document.getElementById("user-data").dataset.username;
+        socket.on("connect", function () {
+            console.log("Connected to Socket.IO!");
+            socket.emit("join_lobby", {
+                room_code: roomCode,
+                username: username
+            });
+        });
+        socket.on("new_question", function (data) {
+            document.getElementById("quiz-area").style.display = "block";
+
+            document.getElementById("question-text").textContent =
+                `Question ${data.question_number}/${data.total_questions}: ${data.question}`;
+            const optionsDiv = document.getElementById("options");
+            document.getElementById("submit-answer").disabled = false;
+
+            optionsDiv.innerHTML = "";
+
+            data.options.forEach(function (option) {
+
+                const label = document.createElement("label");
+
+                const radio = document.createElement("input");
+
+                radio.type = "radio";
+                radio.name = "answer";
+                radio.value = option;
+
+                label.appendChild(radio);
+                label.appendChild(document.createTextNode(option));
+
+                optionsDiv.appendChild(label);
+                optionsDiv.appendChild(document.createElement("br"));
+
+            });
+
+        });
+        document.getElementById("submit-answer").addEventListener("click", function () {
+            this.disabled = true;
+            const selected = document.querySelector('input[name="answer"]:checked');
+            if (!selected) {
+                alert("please select an answer");
+                return;
+            }
+            console.log("Submit button clicked!");
+            socket.emit("submit_answer", {
+                answer: selected.value
+            });
+        });
+
+        socket.on("update_players", function (data) {
+
+            const playerList = document.getElementById("players");
+            const hostInfo = document.getElementById("host-info");
+            const startButton = document.getElementById("start-quiz")
+            const waitingMessage = document.getElementById("waiting-message")
+
+            playerList.innerHTML = "";
+            hostInfo.textContent = "Current Host: " + data.host;
+
+            data.players.forEach(function (player) {
+
+                const li = document.createElement("li");
+
+                li.textContent = "🎮 " + player;
+                if (player === data.host) {
+                    li.textContent += "👑 HOST";
+                }
+
+                playerList.appendChild(li);
+
+            });
+            if (username == data.host) {
+                startButton.style.display = "block";
+                waitingMessage.textContent = "You are the host!";
+
+            } else {
+                startButton.style.display = "none";
+                waitingMessage.textContent = "Waiting for the host to start the quiz...";
+            }
+
+        });
+
+        function copyCode() {
+
+            navigator.clipboard.writeText(roomCode);
+
+            alert("Room code copied!");
+
+        }
+    </script>
+
+</body>
+
+</html>

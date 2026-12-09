@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Created | QuizArena</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="card">
+
+            <h1>🎮 QuizArena</h1>
+
+            <h2>Room Created Successfully!</h2>
+
+            <p>Welcome, {{ username }}!</p>
+
+            <p>Your room code is:</p>
+
+            <h1>{{ room_code }}</h1>
+
+            <p>Share this code with your friends!</p>
+
+            <a href="/">Back to Home</a>
+
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Room | QuizArena</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="card">
+
+            <h1>🎮 QuizArena</h1>
+
+            <h2>Create Your Room</h2>
+
+            <p>Challenge your friends and prove your knowledge!</p>
+
+            <form action="/create" method="POST">
+
+                <input type="text" name="username" placeholder="Enter your username" required>
+
+                <button type="submit">Create Room →</button>
+
+            </form>
+
+            <a href="/">← Back to Home</a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Room | QuizArena</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="card">
+
+            <h1>🎮 QuizArena</h1>
+
+            <h2>Join a Room</h2>
+
+            <p>Enter your username and the room code shared by your friend.</p>
+
+            <form action="/join" method="POST">
+
+                <input type="text" name="username" placeholder="Enter your username" required>
+
+                <input type="text" name="room_code" placeholder="Enter room code" required>
+
+                <button type="submit">Join Room →</button>
+
+            </form>
+
+            <a href="/">← Back to Home</a>
+
+        </div>
+    </div>
+
+</body>
+
+</html>
